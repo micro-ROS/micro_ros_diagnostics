@@ -20,14 +20,24 @@ jobs:
         include:
           - ros_distribution: "humble"
             ubuntu_version: "22.04"
+            # lcov 1.x does not know the 'inconsistent' error category.
+            lcov_args: '[]'
           - ros_distribution: "jazzy"
             ubuntu_version: "24.04"
+            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
+            lcov_args: '["--ignore-errors", "inconsistent"]'
           - ros_distribution: "kilted"
             ubuntu_version: "24.04"
+            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
+            lcov_args: '["--ignore-errors", "inconsistent"]'
           - ros_distribution: "lyrical"
             ubuntu_version: "26.04"
+            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
+            lcov_args: '["--ignore-errors", "inconsistent"]'
           - ros_distribution: "rolling"
             ubuntu_version: "26.04"
+            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
+            lcov_args: '["--ignore-errors", "inconsistent"]'
     steps:
     - uses: ros-tooling/setup-ros@0.7.22
       with:
@@ -46,6 +56,9 @@ jobs:
             },
             "test": {
               "mixin": ["coverage-pytest"]
+            },
+            "lcov-result": {
+              "lcov-args": ${{ matrix.lcov_args }}
             }
           }
         colcon-mixin-repository: https://raw.githubusercontent.com/colcon/colcon-mixin-repository/master/index.yaml
