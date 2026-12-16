@@ -5,39 +5,43 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
   schedule:
-    # Run once per day to detect broken dependencies.
+    # Daily: Rolling and the latest stable distro (Lyrical).
     - cron: '33 5 * * *'
+    # Weekly (Mondays): older stable distros (Humble and Jazzy).
+    - cron: '3 6 * * 1'
 
 jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      include: ${{ steps.select.outputs.include }}
+    steps:
+      - id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          latest='{"ros_distribution":"lyrical","ubuntu_version":"26.04"},{"ros_distribution":"rolling","ubuntu_version":"26.04"}'
+          older='{"ros_distribution":"humble","ubuntu_version":"22.04"},{"ros_distribution":"jazzy","ubuntu_version":"24.04"}'
+          if [ "$EVENT" = "schedule" ] && [ "$SCHEDULE" = '33 5 * * *' ]; then
+            echo "include=[$latest]" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = "schedule" ]; then
+            echo "include=[$older]" >> "$GITHUB_OUTPUT"
+          else
+            echo "include=[$older,$latest]" >> "$GITHUB_OUTPUT"
+          fi
   build:
+    needs: matrix
     name: build (ubuntu, ${{ matrix.ros_distribution }})
     runs-on: ubuntu-${{ matrix.ubuntu_version }}
     container: ubuntu:${{ matrix.ubuntu_version }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - ros_distribution: "humble"
-            ubuntu_version: "22.04"
-            # lcov 1.x does not know the 'inconsistent' error category.
-            lcov_args: '[]'
-          - ros_distribution: "jazzy"
-            ubuntu_version: "24.04"
-            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
-            lcov_args: '["--ignore-errors", "inconsistent"]'
-          - ros_distribution: "kilted"
-            ubuntu_version: "24.04"
-            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
-            lcov_args: '["--ignore-errors", "inconsistent"]'
-          - ros_distribution: "lyrical"
-            ubuntu_version: "26.04"
-            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
-            lcov_args: '["--ignore-errors", "inconsistent"]'
-          - ros_distribution: "rolling"
-            ubuntu_version: "26.04"
-            # lcov 2.x rejects gcc's line data for gtest TEST() bodies.
-            lcov_args: '["--ignore-errors", "inconsistent"]'
+        include: ${{ fromJSON(needs.matrix.outputs.include) }}
     steps:
     - uses: ros-tooling/setup-ros@0.7.22
       with:
@@ -49,6 +53,8 @@ jobs:
       with:
         package-name: "micro_ros_diagnostic_msgs micro_ros_diagnostic_updater micro_ros_diagnostic_bridge micro_ros_common_diagnostics"
         target-ros2-distro: ${{ matrix.ros_distribution }}
+        # lcov 2.x rejects GCC line data for gtest TEST() bodies. Humble's
+        # lcov 1.x does not recognize the 'inconsistent' error category.
         colcon-defaults: |
           {
             "build": {
@@ -58,7 +64,7 @@ jobs:
               "mixin": ["coverage-pytest"]
             },
             "lcov-result": {
-              "lcov-args": ${{ matrix.lcov_args }}
+              "lcov-args": ${{ matrix.ros_distribution == 'humble' && '[]' || '["--ignore-errors", "inconsistent"]' }}
             }
           }
         colcon-mixin-repository: https://raw.githubusercontent.com/colcon/colcon-mixin-repository/master/index.yaml
