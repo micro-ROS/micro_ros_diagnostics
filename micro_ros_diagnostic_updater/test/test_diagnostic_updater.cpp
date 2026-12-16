@@ -173,6 +173,11 @@ TEST(TestDiagnosticUpdater, updaters_have_independent_value_buffers) {
   EXPECT_EQ(RCL_RET_OK, rc);
   rc = rclc_diagnostic_updater_fini(&updater_1, &node, &executor);
   EXPECT_EQ(RCL_RET_OK, rc);
+
+  // executor, node, support
+  EXPECT_EQ(RCL_RET_OK, rclc_executor_fini(&executor));
+  EXPECT_EQ(RCL_RET_OK, rcl_node_fini(&node));
+  EXPECT_EQ(RCL_RET_OK, rclc_support_fini(&support));
 }
 
 TEST(TestDiagnosticUpdater, updater_add_tasks) {
