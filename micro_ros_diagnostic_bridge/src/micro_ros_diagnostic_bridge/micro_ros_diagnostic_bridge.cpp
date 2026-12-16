@@ -38,7 +38,7 @@ uint16_t parse_index(const std::string & text, const std::string & name)
 {
   try {
     size_t parsed_length = 0;
-    const unsigned long value = std::stoul(text, &parsed_length);
+    const auto value = std::stoul(text, &parsed_length);
     if (text.empty() || text.front() == '-' || parsed_length != text.length() ||
       value > std::numeric_limits<uint16_t>::max())
     {
