@@ -18,6 +18,7 @@
 #include <gtest/gtest.h>
 #include <rclcpp/rclcpp.hpp>
 #include <limits>
+#include <memory>
 #include <string>
 
 
@@ -27,9 +28,14 @@ using std::string;
 class TestDiagnosticBridge : public ::testing::Test
 {
 protected:
-  static void SetUpTestCase()
+  static void SetUpTestSuite()
   {
     rclcpp::init(0, nullptr);
+  }
+
+  static void TearDownTestSuite()
+  {
+    rclcpp::shutdown();
   }
 };
 
@@ -37,22 +43,20 @@ protected:
    Testing parsing of lookup table file
  */
 TEST_F(TestDiagnosticBridge, parsing) {
-  MicroROSDiagnosticBridge * bridge;
+  std::unique_ptr<MicroROSDiagnosticBridge> bridge;
 
   EXPECT_THROW(
-    bridge = new MicroROSDiagnosticBridge(),
+    bridge = std::make_unique<MicroROSDiagnosticBridge>(),
     std::invalid_argument);
 
-  EXPECT_NO_THROW(bridge = new MicroROSDiagnosticBridge(LOOKUP_TABLE_PATH));
-
-  (void) bridge;
+  EXPECT_NO_THROW(bridge = std::make_unique<MicroROSDiagnosticBridge>(LOOKUP_TABLE_PATH));
 }
 
 /*
    Testing proper translation of IDs into strings
  */
 TEST_F(TestDiagnosticBridge, translating) {
-  MicroROSDiagnosticBridge * bridge = new MicroROSDiagnosticBridge(LOOKUP_TABLE_PATH);
+  auto bridge = std::make_unique<MicroROSDiagnosticBridge>(LOOKUP_TABLE_PATH);
   const uint16_t max_id = std::numeric_limits<uint16_t>::max();
 
   // Hardware
