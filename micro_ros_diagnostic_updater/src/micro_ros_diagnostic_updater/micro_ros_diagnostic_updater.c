@@ -19,9 +19,6 @@
 #include <micro_ros_diagnostic_updater/micro_ros_diagnostic_updater.h>
 #include <micro_ros_diagnostic_msgs/msg/micro_ros_diagnostic_status.h>
 
-static micro_ros_diagnostic_msgs__msg__MicroROSDiagnosticKeyValue key_value_buffer[
-  MICRO_ROS_DIAGNOSTIC_UPDATER_MAX_VALUES_PER_TASK];
-
 void
 rclc_diagnostic_value_set_int(
   diagnostic_value_t * kv,
@@ -61,7 +58,7 @@ rclc_diagnostic_value_set_bool(
 void
 rclc_diagnostic_value_lookup(
   diagnostic_value_t * kv,
-  int16_t value_id)
+  uint16_t value_id)
 {
   kv->value_type = micro_ros_diagnostic_msgs__msg__MicroROSDiagnosticKeyValue__VALUE_LOOKUP;
   if (kv->value_id != value_id) {
@@ -84,8 +81,8 @@ rclc_diagnostic_value_set_level(
 rcl_ret_t
 rclc_diagnostic_task_init(
   diagnostic_task_t * task,
-  int16_t hardware_id,
-  int16_t updater_id,
+  uint16_t hardware_id,
+  uint16_t updater_id,
   diagnostic_task_function_t function)
 {
   RCL_CHECK_FOR_NULL_WITH_MSG(
@@ -105,8 +102,8 @@ rclc_diagnostic_task_init(
 rcl_ret_t
 rclc_diagnostic_task_init_with_context(
   diagnostic_task_t * task,
-  int16_t hardware_id,
-  int16_t updater_id,
+  uint16_t hardware_id,
+  uint16_t updater_id,
   diagnostic_task_function_with_context_t function,
   void * context)
 {
@@ -166,9 +163,9 @@ rclc_diagnostic_updater_init(
 
   // message
   micro_ros_diagnostic_msgs__msg__MicroROSDiagnosticStatus__init(&updater->diag_status);
-  updater->diag_status.values.data = key_value_buffer;
+  updater->diag_status.values.data = updater->key_value_buffer;
   updater->diag_status.values.size = 0;
-  updater->diag_status.values.capacity = sizeof(key_value_buffer);
+  updater->diag_status.values.capacity = MICRO_ROS_DIAGNOSTIC_UPDATER_MAX_VALUES_PER_TASK;
 
   updater->force_update = false;
 

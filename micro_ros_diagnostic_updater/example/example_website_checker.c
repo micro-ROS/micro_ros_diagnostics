@@ -26,7 +26,7 @@ typedef struct website_diagnostic_context_t
   int website_status;
 } website_diagnostic_context_t;
 // Hardware ID
-static const int16_t WEBSITE_SERIAL = 998;
+static const uint16_t WEBSITE_SERIAL = 998;
 // Updater ID
 static const uint16_t WEBSITE_ID = 0;
 // Task ID
