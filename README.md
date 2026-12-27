@@ -1,6 +1,10 @@
 [![License](https://img.shields.io/badge/License-Apache%202-blue.svg)](https://github.com/micro-ROS/micro_ros_diagnostics/blob/master/LICENSE)
-[![Build status](https://github.com/micro-ROS/micro_ros_diagnostics/workflows/Build%20%2B%20Coverage/badge.svg)](https://github.com/micro-ROS/micro_ros_diagnostics/actions)
+[![GitHub Actions build and coverage](https://github.com/micro-ROS/micro_ros_diagnostics/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/micro-ROS/micro_ros_diagnostics/actions/workflows/ci.yml?query=branch%3Amaster+event%3Apush)
 [![Code coverage](https://codecov.io/gh/micro-ROS/micro_ros_diagnostics/branch/master/graph/badge.svg)](https://codecov.io/gh/micro-ROS/micro_ros_diagnostics)
+[![ROS build farm: Humble](https://build.ros2.org/job/Hdev__micro_ros_diagnostics__ubuntu_jammy_amd64/badge/icon?subject=Build%20farm%3A%20Humble)](https://build.ros2.org/job/Hdev__micro_ros_diagnostics__ubuntu_jammy_amd64/)
+[![ROS build farm: Jazzy](https://build.ros2.org/job/Jdev__micro_ros_diagnostics__ubuntu_noble_amd64/badge/icon?subject=Build%20farm%3A%20Jazzy)](https://build.ros2.org/job/Jdev__micro_ros_diagnostics__ubuntu_noble_amd64/)
+[![ROS build farm: Lyrical](https://build.ros2.org/job/Ldev__micro_ros_diagnostics__ubuntu_resolute_amd64/badge/icon?subject=Build%20farm%3A%20Lyrical)](https://build.ros2.org/job/Ldev__micro_ros_diagnostics__ubuntu_resolute_amd64/)
+[![ROS build farm: Rolling](https://build.ros2.org/job/Rdev__micro_ros_diagnostics__ubuntu_resolute_amd64/badge/icon?subject=Build%20farm%3A%20Rolling)](https://build.ros2.org/job/Rdev__micro_ros_diagnostics__ubuntu_resolute_amd64/)
 
 General information about this repository, including legal information, build instructions and known issues/limitations, can be found in the [README](./README.md) of the repository root.
 
