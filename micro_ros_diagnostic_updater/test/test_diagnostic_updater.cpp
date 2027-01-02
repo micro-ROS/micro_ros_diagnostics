@@ -21,6 +21,7 @@
 
 extern "C"
 {
+#include <rcl/error_handling.h>
 #include <rclc/rclc.h>
 #include "micro_ros_diagnostic_updater/micro_ros_diagnostic_updater.h"
 }
@@ -187,11 +188,15 @@ TEST(TestDiagnosticUpdater, create_updater) {
   // updater
   diagnostic_updater_t updater;
   rc = rclc_diagnostic_updater_init(&updater, &node, &executor);
-  EXPECT_EQ(RCL_RET_OK, rc);
+  ASSERT_EQ(RCL_RET_OK, rc);
+  EXPECT_TRUE(rcl_subscription_is_valid(&updater.force_update_subscriber));
 
   // updater
   rc = rclc_diagnostic_updater_fini(&updater, &node, &executor);
   EXPECT_EQ(RCL_RET_OK, rc);
+  EXPECT_FALSE(rcl_subscription_is_valid(&updater.force_update_subscriber));
+  rcl_reset_error();
+  EXPECT_EQ(0u, executor.info.number_of_subscriptions);
 
   // executor, node, support
   EXPECT_EQ(RCL_RET_OK, rclc_executor_fini(&executor));

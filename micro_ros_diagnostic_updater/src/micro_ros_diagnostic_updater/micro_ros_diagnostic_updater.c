@@ -231,6 +231,15 @@ rclc_diagnostic_updater_fini(
     return RCL_RET_ERROR;
   }
 
+  rc = rcl_subscription_fini(&updater->force_update_subscriber, node);
+  if (RCL_RET_OK != rc) {
+    RCUTILS_LOG_ERROR(
+      "Error when cleaning updater. Could not finalize force-update subscription.");
+    return RCL_RET_ERROR;
+  }
+
+  std_msgs__msg__Empty__fini(&updater->empty_msg);
+
   return RCL_RET_OK;
 }
 
